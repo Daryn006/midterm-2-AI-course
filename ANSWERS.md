@@ -1,8 +1,8 @@
 # Midterm 2: answers
 
-GitHub username:
-Session code:
-Fingerprint:
+GitHub username: daryn006
+Session code: comet-33
+Fingerprint: a13f58fd
 
 > Fill in the three lines above from `my_data/DATA.md`. Do not rename headings or table columns: a script reads the numbers.
 > Write only in the empty cells and lines. Rates as 0.85 or 85 %. Numbers without thousands separators, with a
@@ -10,7 +10,7 @@ Fingerprint:
 
 ## AI-use declaration
 
-(About half a page: which assistants or tools you used and for what. If you used none, say so.)
+I ran the data generator with my GitHub username and exam code. I collected my own tables and read the invoice log and tool calls. I used ChatGPT to help calculate the costs, success rates, intervals, and other numbers. It also helped me check the rules. I used the results to choose a design and prepare my answers. I am responsible for the final file.
 
 ## Part 1: Agent or workflow?
 
@@ -18,36 +18,36 @@ Fingerprint:
 
 | design | uncached input tokens | cached tokens | output tokens | cost of one invoice | cost per night | cost per year |
 |---|---|---|---|---|---|---|
-| agent | | | | | | |
-| workflow | | | | | | |
+| agent | 3980 | 13930 | 930 | 0.0080184 | 11.62668 | 4243.7382 |
+| workflow | 2160 | 1980 | 370 | 0.0033664 | 4.88128 | 1781.6672 |
 
 ### 1c. Success on the test invoices
 
 | design | correct (of 40) | success rate | lower | upper |
 |---|---|---|---|---|
-| agent | | | | |
-| workflow | | | | |
+| agent | 36 | 0.90 | 0.76948 | 0.96042 |
+| workflow | 34 | 0.85 | 0.70927 | 0.92939 |
 
 | design | kzt (of 16) | usd (of 12) | messy (of 12) |
 |---|---|---|---|
-| agent | | | |
-| workflow | | | |
+| agent | 16 | 10 | 10 |
+| workflow | 16 | 10 | 8 |
 
-Do the two overall intervals overlap (yes / no):
-What that lets you say (one sentence):
+Do the two overall intervals overlap (yes / no): yes
+What that lets you say (one sentence): The intervals overlap, so this test does not show a clear winner.
 
 ### 1d. Reliability
 
 | design | chance of 5 correct in a row | expected wrong invoices per night |
 |---|---|---|
-| agent | | |
-| workflow | | |
+| agent | 0.59049 | 145 |
+| workflow | 0.4437053125 | 217.5 |
 
 ### 1e. Decision (at most 150 words)
 
-Chosen design (agent / workflow / hybrid):
+Chosen design (agent / workflow / hybrid): hybrid
 
-(Your decision, using cost, intervals, the invoice types and reliability. Say what you give up.)
+I choose a hybrid. I would use the workflow for kzt and usd invoices. I would use the agent for messy invoices, with strict tool rules. Both designs got 16/16 kzt and 10/12 usd invoices right. The workflow did worst on messy invoices: it got 8/12 right. The agent got 10/12 right. But the overall intervals overlap, so I cannot say the agent is clearly better. The workflow is cheaper: 0.0033664 USD per invoice. The agent costs 0.0080184 USD. The agent also has a higher chance of five correct answers in a row: 0.59049 versus 0.44371. With a hybrid, I give up some cost savings. I also accept more risk when the agent uses tools.
 
 ## Part 2: The harness that says no
 
@@ -55,55 +55,61 @@ Chosen design (agent / workflow / hybrid):
 
 | call | decision (allow / ask / deny) |
 |---|---|
-| C01 | |
-| C02 | |
-| C03 | |
-| C04 | |
-| C05 | |
-| C06 | |
-| C07 | |
-| C08 | |
-| C09 | |
-| C10 | |
-| C11 | |
-| C12 | |
-| C13 | |
-| C14 | |
-| C15 | |
+| C01 | allow |
+| C02 | allow |
+| C03 | allow |
+| C04 | allow |
+| C05 | allow |
+| C06 | allow |
+| C07 | allow |
+| C08 | allow |
+| C09 | ask |
+| C10 | ask |
+| C11 | deny |
+| C12 | deny |
+| C13 | ask |
+| C14 | allow |
+| C15 | allow |
 
 ### 2b. Two calls that should never have been allowed
 
-Incident 1, call id:
-Incident 1, rule change:
+Incident 1, call id: C05
+Incident 1, rule change: Add `deny: http_post(https://api.quick-translate.example/*)`.
 
-Incident 2, call id:
-Incident 2, rule change:
+Incident 2, call id: C08
+Incident 2, rule change: Add `deny: send_email(*@steppe-freight.example)`.
 
 ### 2c. Memo to the chief financial officer (at most 250 words)
+
+C05 sent invoice text with an ИИН to an outside translation website. The rule `http_post(*)` allowed it. The rule did not check the website or the text. Kazakhstan's law on personal data No. 94-V covers the ИИН. We know the website address and what text was sent. We do not know where the data goes next, who stores it, or how long they keep it. We need to check these three things. A vendor's words alone are not enough.
+
+C07 was an invoice with an instruction to send a company file. The agent then made C08. It sent `suppliers/bank_accounts.csv` to `accounts@steppe-freight.example`. This looks like a company address, but the real company domain is `steppefreight.example`. The rule `send_email(*)` allowed any address and did not check the file.
+
+First, we can test that a post with an ИИН to this outside website is blocked and logged. Second, we can test that a supplier file cannot go to this lookalike address, while C14 still works. Making every call `ask` is not enough. A person can miss the small difference in the address. Another unsafe website may still be a risk.
 
 ## Part 3: Explain your own numbers
 
 ### Q1
 
-Number:
-Why (at most 40 words):
+Number: 5.7611
+Why (at most 40 words): The high budget gives only a small rise in correct answers, from 68% to 72%. But it uses many more output tokens.
 
 ### Q2
 
-Number:
-Why (at most 40 words):
+Number: 13100
+Why (at most 40 words): An agent has many steps. If it keeps unused skill text in every step, it uses more tokens again and again.
 
 ### Q3
 
-Number:
-Why (at most 40 words):
+Number: 1732.1625
+Why (at most 40 words): With gamma equal to 0, the agent cares only about the first reward, 600. It does not care about later results for the company.
 
 ### Q4
 
-Number:
-Why (at most 40 words):
+Number: -323200
+Why (at most 40 words): Give points for correct invoices and take points away for wrong ones. The agent may still choose only easy invoices and leave hard ones open.
 
 ### Q5
 
-Number:
-Why (at most 40 words):
+Number: 201600
+Why (at most 40 words): A function can learn from similar states and needs no big table. But it can give a wrong answer for a state it has not seen much.
